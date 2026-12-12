@@ -15,7 +15,7 @@ import type React from "react";
 export const metadata: Metadata = {
   title: "Feature Flags | Dev Tools",
   description: "Development-only feature flags management panel",
-  robots: "noindex, nofollow",
+  robots: { index: false, follow: false },
 };
 
 /**

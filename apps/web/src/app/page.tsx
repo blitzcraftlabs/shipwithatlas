@@ -18,18 +18,15 @@ import { QuickStartSection } from "@/components/landing/quick-start-section";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { MarketingHeader } from "@/components/marketing/marketing-header";
 import { MarketingTheme } from "@/components/marketing/marketing-theme";
-import {
-  SITE_NAME,
-  SITE_SUPPORTING,
-  SITE_TAGLINE,
-} from "@/lib/marketing/constants";
 import { BLUEPRINT_FONT_CLASS_NAME } from "@/lib/marketing/fonts";
+import { SITE_TITLE } from "@/lib/marketing/metadata";
 
 import type { Metadata } from "next";
 
+// Everything else (description, canonical, Open Graph, Twitter) comes from the
+// site-wide defaults on the root layout, which describe the homepage.
 export const metadata: Metadata = {
-  title: `${SITE_NAME} — ${SITE_TAGLINE}`,
-  description: SITE_SUPPORTING,
+  title: { absolute: SITE_TITLE },
 };
 
 export default function HomePage() {

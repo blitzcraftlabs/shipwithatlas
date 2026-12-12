@@ -5,11 +5,11 @@ import localFont from "next/font/local";
 import { getThemeBootScriptContent } from "@atlas/ui/theme-boot";
 
 import { GlobalErrorHandler } from "@/components/GlobalErrorHandler";
-import { SITE_NAME, SITE_SUPPORTING, SITE_TAGLINE } from "@/lib/marketing/constants";
+import { BRAND_COLORS, siteMetadata } from "@/lib/marketing/metadata";
 import { getNonce } from "@/lib/security/nonce";
 import { MainProvider } from "@/providers";
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 // Self-hosted (src/fonts) so builds never depend on fetching from Google Fonts.
 const inter = localFont({
@@ -32,13 +32,10 @@ const fontMono = localFont({
   adjustFontFallback: false,
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
-    template: `%s — ${SITE_NAME}`,
-  },
-  description: SITE_SUPPORTING,
-  metadataBase: new URL("https://shipwithatlas.com"),
+export const metadata: Metadata = siteMetadata;
+
+export const viewport: Viewport = {
+  themeColor: BRAND_COLORS.action,
 };
 
 export default async function RootLayout({

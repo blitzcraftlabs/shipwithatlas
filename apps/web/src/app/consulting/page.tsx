@@ -14,15 +14,17 @@ import {
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { MarketingHeader } from "@/components/marketing/marketing-header";
 import { MarketingTheme } from "@/components/marketing/marketing-theme";
-import { AUTHOR_NAME, SITE_NAME } from "@/lib/marketing/constants";
+import { AUTHOR_NAME, CONSULTING_PATH } from "@/lib/marketing/constants";
 import { BLUEPRINT_FONT_CLASS_NAME } from "@/lib/marketing/fonts";
+import { pageMetadata } from "@/lib/marketing/metadata";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: `Frontend consulting — ${SITE_NAME}`,
+export const metadata: Metadata = pageMetadata({
+  title: "Frontend consulting",
   description: `${AUTHOR_NAME} helps product teams design, repair, and scale frontend architecture with the same principles behind Atlas.`,
-};
+  path: CONSULTING_PATH,
+});
 
 export default function ConsultingPage() {
   return (
