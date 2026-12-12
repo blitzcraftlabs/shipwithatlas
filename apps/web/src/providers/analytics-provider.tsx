@@ -2,14 +2,14 @@
  * Analytics Provider
  *
  * Initializes and configures analytics adapters based on environment variables.
- * Handles the wiring of PostHog, GA, and any future analytics providers.
+ * Handles the wiring of PostHog, GA, Umami, and any future analytics providers.
  *
  * @module providers/analytics-provider
  */
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { analytics, initAnalytics } from "@/lib/analytics";
 
@@ -26,6 +26,12 @@ interface AnalyticsConfig {
   };
   ga?: {
     measurementId: string;
+  };
+  umami?: {
+    scriptUrl: string;
+    websiteId: string;
+    hostUrl?: string;
+    domains?: string;
   };
   debug: boolean;
   environment: CommonEventProps["env"];
@@ -61,6 +67,20 @@ function getAnalyticsConfig(): AnalyticsConfig {
     };
   }
 
+  // Self-hosted Umami never loads in local development (see docs/analytics.md).
+  const umamiScriptUrl = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL;
+  const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+  if (umamiScriptUrl && umamiWebsiteId && environment !== "development") {
+    const umamiHostUrl = process.env.NEXT_PUBLIC_UMAMI_HOST_URL;
+    const umamiDomains = process.env.NEXT_PUBLIC_UMAMI_DOMAINS;
+    config.umami = {
+      scriptUrl: umamiScriptUrl,
+      websiteId: umamiWebsiteId,
+      ...(umamiHostUrl ? { hostUrl: umamiHostUrl } : {}),
+      ...(umamiDomains ? { domains: umamiDomains } : {}),
+    };
+  }
+
   return config;
 }
 
@@ -76,8 +96,11 @@ export function AnalyticsProvider({
   nonce,
 }: AnalyticsProviderProps) {
   const initialized = useRef(false);
-  const config = getAnalyticsConfig();
+  // Build-time env only, so compute once: a fresh object each render would
+  // re-run the init effect and cancel an in-flight adapter import.
+  const config = useMemo(() => getAnalyticsConfig(), []);
   const [gaScript, setGaScript] = useState<React.ReactNode>(null);
+  const [umamiScript, setUmamiScript] = useState<React.ReactNode>(null);
 
   useEffect(() => {
     if (initialized.current) return;
@@ -130,6 +153,19 @@ export function AnalyticsProvider({
         }
       }
 
+      if (config.umami) {
+        const { createUmamiAdapter, UmamiScript } = await import("@/lib/analytics/adapters/umami");
+        if (cancelled) return;
+
+        adapters.push(createUmamiAdapter({ debug: config.debug }));
+        setUmamiScript(<UmamiScript config={config.umami} nonce={nonce} />);
+
+        if (config.debug) {
+          // eslint-disable-next-line no-console
+          console.debug("[analytics] Umami adapter configured");
+        }
+      }
+
       if (cancelled) return;
 
       initAnalytics(adapters, {
@@ -151,7 +187,7 @@ export function AnalyticsProvider({
     };
     // consentGranted is intentionally excluded — init runs once; updates use analytics.setConsent
     // eslint-disable-next-line react-hooks/exhaustive-deps -- see separate consentGranted effect below
-  }, [config.debug, config.posthog, config.ga, config.environment, nonce]);
+  }, [config.debug, config.posthog, config.ga, config.umami, config.environment, nonce]);
 
   useEffect(() => {
     analytics.setConsent(consentGranted);
@@ -160,6 +196,7 @@ export function AnalyticsProvider({
   return (
     <>
       {gaScript}
+      {umamiScript}
       {children}
     </>
   );
