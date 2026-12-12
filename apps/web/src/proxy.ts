@@ -1,7 +1,8 @@
 import * as Sentry from "@sentry/nextjs";
 import { NextResponse } from "next/server";
 
-import { serverEnv } from "@/env";
+import { clientEnv, serverEnv } from "@/env";
+import { getUmamiCspOrigins } from "@/lib/analytics/umami-config";
 import { buildCSP, getCSPHeaderName } from "@/lib/security/csp";
 
 import type { CSPMode } from "@/lib/security/csp";
@@ -63,7 +64,13 @@ export function proxy(request: NextRequest) {
 
   if (cspHeaderName) {
     // Build CSP allowlists from environment
-    const connectSrc = parseCSPList(serverEnv.CSP_CONNECT_SRC) ?? [];
+    // Self-hosted Umami: allow its script and collector origins automatically.
+    const umamiOrigins = getUmamiCspOrigins(
+      clientEnv.NEXT_PUBLIC_UMAMI_SCRIPT_URL,
+      clientEnv.NEXT_PUBLIC_UMAMI_HOST_URL
+    );
+    const scriptSrc = [...(parseCSPList(serverEnv.CSP_SCRIPT_SRC) ?? []), ...umamiOrigins];
+    const connectSrc = [...(parseCSPList(serverEnv.CSP_CONNECT_SRC) ?? []), ...umamiOrigins];
 
     // Note: Sentry is routed through /monitoring tunnel (see next.config.js)
     // so we don't need to add *.ingest.sentry.io to CSP
@@ -73,7 +80,7 @@ export function proxy(request: NextRequest) {
       nonce,
       env: getAppEnv(),
       allowlist: {
-        scriptSrc: parseCSPList(serverEnv.CSP_SCRIPT_SRC),
+        scriptSrc: scriptSrc.length > 0 ? scriptSrc : undefined,
         connectSrc: connectSrc.length > 0 ? connectSrc : undefined,
         imgSrc: parseCSPList(serverEnv.CSP_IMG_SRC),
         fontSrc: parseCSPList(serverEnv.CSP_FONT_SRC),

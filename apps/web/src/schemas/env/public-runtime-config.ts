@@ -150,6 +150,36 @@ export const ClientEnvSchema = {
   NEXT_PUBLIC_GA_MEASUREMENT_ID: z.string().optional(),
 
   /**
+   * Self-hosted Umami tracker script URL.
+   *
+   * @example 'https://analytics.example.com/script.js'
+   * @see docs/analytics.md
+   */
+  NEXT_PUBLIC_UMAMI_SCRIPT_URL: z.string().url().optional(),
+
+  /**
+   * Umami collection host URL. Only required when the script and API live on
+   * different origins.
+   *
+   * @example 'https://analytics.example.com'
+   */
+  NEXT_PUBLIC_UMAMI_HOST_URL: z.string().url().optional(),
+
+  /**
+   * Umami website ID (public, not a secret).
+   *
+   * @example '00000000-0000-0000-0000-000000000000'
+   */
+  NEXT_PUBLIC_UMAMI_WEBSITE_ID: z.string().uuid().optional(),
+
+  /**
+   * Comma-separated production hostnames counted by Umami.
+   *
+   * @example 'shipwithatlas.com,www.shipwithatlas.com'
+   */
+  NEXT_PUBLIC_UMAMI_DOMAINS: z.string().optional(),
+
+  /**
    * Enable analytics debug mode.
    * When enabled, analytics events are logged to console.
    *
